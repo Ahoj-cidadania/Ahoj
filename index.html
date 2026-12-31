@@ -195,18 +195,40 @@ button:disabled{opacity:.4;cursor:default}
  .panel[data-text-size="large"] input:not([type=file]):not([type=checkbox]),.panel[data-text-size="large"] select{font-size:20px;min-height:52px}
  .panel[data-text-size="xlarge"] input:not([type=file]):not([type=checkbox]),.panel[data-text-size="xlarge"] select{font-size:22px;min-height:56px}
 }
+
+/* Configurações de acessibilidade personalizáveis */
+.settings-launch{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:2px 0 14px}
+.settings-button{margin:0;min-height:44px;padding:9px 14px;background:#174f7a;color:#fff;border:1px solid #174f7a;border-radius:7px;font-size:14px;font-weight:700}
+.settings-launch>span{font-size:12px;color:#4b5560}
+.panel{--user-field-font:18px;--user-label-font:16px;--user-field-height:50px;--user-field-gap:11px}
+.panel label{font-size:var(--user-label-font)!important;margin-bottom:var(--user-field-gap)!important}
+.panel input:not([type=file]):not([type=checkbox]),.panel select{font-size:var(--user-field-font)!important;min-height:var(--user-field-height)!important}
+.settings-modal{position:fixed;inset:0;background:#0008;z-index:300;display:flex;align-items:center;justify-content:center;padding:14px}
+.settings-modal[hidden]{display:none}
+.settings-card{background:#fff;color:#20252b;width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:12px;padding:18px;box-shadow:0 8px 32px #0004}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.settings-head h2{font-size:19px;margin:0}
+.settings-close{margin:0;min-height:38px;padding:5px 11px;background:#eef1f4;color:#20252b;border:1px solid #aab2ba}
+.setting-row{margin-top:18px}
+.setting-row label{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;margin:0 0 7px}
+.setting-row output{font-variant-numeric:tabular-nums;color:#174f7a}
+.setting-row input[type=range]{width:100%;min-height:28px;accent-color:#174f7a}
+.settings-preview{margin-top:18px;padding:13px;border:1px solid #b8c1ca;border-radius:8px;background:#f8fafc}
+.settings-preview label{display:block;font-weight:700;font-size:var(--preview-label,16px);margin:0 0 7px}
+.settings-preview .preview-field{box-sizing:border-box;min-height:var(--preview-height,50px);display:flex;align-items:center;padding:9px 12px;border:1.5px solid #7c8792;border-radius:6px;background:#fff;font-size:var(--preview-font,18px);margin-bottom:12px}
+.settings-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.settings-actions button{margin:0;min-height:42px;padding:8px 13px}
+@media(max-width:600px){.settings-modal{align-items:flex-end;padding:0}.settings-card{max-width:none;border-radius:14px 14px 0 0;max-height:90vh;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}.settings-launch{align-items:flex-start;flex-direction:column;gap:5px}}
+@media print{.settings-launch,.settings-modal{display:none!important}}
+
 </style>
 <script>document.body.dataset.view="form"</script>
 
 <header><b>Gerador de árvore Ahoj Cidadania</b></header>
 <div class="app"><aside class="panel">
-<div class="text-size-control" role="group" aria-label="Tamanho do texto dos campos">
-  <span class="text-size-title">Tamanho do texto</span>
-  <div class="text-size-options">
-    <button type="button" class="size-choice" data-size="normal" aria-pressed="true" onclick="setTextSize('normal')">Padrão</button>
-    <button type="button" class="size-choice" data-size="large" aria-pressed="false" onclick="setTextSize('large')">Ampliado</button>
-    <button type="button" class="size-choice" data-size="xlarge" aria-pressed="false" onclick="setTextSize('xlarge')">Extra ampliado</button>
-  </div>
+<div class="settings-launch">
+  <button type="button" class="settings-button" onclick="openSettings()" aria-haspopup="dialog" aria-controls="settingsModal">⚙ Configurações de leitura</button>
+  <span>Personalize o tamanho dos textos e campos.</span>
 </div>
 <details class="sec" data-open="1"><summary>Família</summary><label>Nome da família</label><input id="family" placeholder="Sobrenome da família" oninput="render()"></details>
 <details class="sec" data-open="1"><summary>Emigrante</summary><label>Nome</label><input id="emigrant" placeholder="Nome completo do emigrante" oninput="render()"><label>ID FamilySearch (se souber)</label><input id="emigrantfsid" maxlength=8 placeholder="XXXX-XXX" autocomplete="off" oninput="formatFS(this);render()"><label>Nascimento</label><input id="ebirth" placeholder="dd/mm/aaaa — Local" oninput="render()"><label>Óbito</label><input id="edeath" placeholder="dd/mm/aaaa — Local" oninput="render()"></details>
@@ -224,6 +246,18 @@ button:disabled{opacity:.4;cursor:default}
 <div class="zoombar"><button onclick="replay()" aria-label="Reanimar">▶</button><button onclick="zoomBy(-1)" aria-label="Diminuir">−</button><button onclick="zoomBy(0)">Ajustar</button><button onclick="zoomBy(1)" aria-label="Aumentar">+</button></div>
 </div>
 <nav class="nav"><button id="tabForm" class="on" onclick="showView('form')">✏️ Dados</button><button id="tabSheet" onclick="showView('sheet')">📄 Folha</button><button onclick="exportImage()">📷 Foto</button><button onclick="exportPDF()">⬇ PDF</button></nav>
+<div id="settingsModal" class="settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="settings-card">
+    <div class="settings-head"><h2 id="settingsTitle">Configurações de leitura</h2><button type="button" class="settings-close" onclick="closeSettings()" aria-label="Fechar configurações">✕</button></div>
+    <p class="info">Ajuste os controles e veja o resultado imediatamente. As preferências ficam salvas neste navegador.</p>
+    <div class="setting-row"><label for="settingFont">Texto dos campos <output id="settingFontValue">18 px</output></label><input id="settingFont" type="range" min="14" max="28" step="1" value="18" oninput="updateSettingsPreview()"></div>
+    <div class="setting-row"><label for="settingLabel">Rótulos <output id="settingLabelValue">16 px</output></label><input id="settingLabel" type="range" min="12" max="24" step="1" value="16" oninput="updateSettingsPreview()"></div>
+    <div class="setting-row"><label for="settingHeight">Altura dos campos <output id="settingHeightValue">50 px</output></label><input id="settingHeight" type="range" min="40" max="76" step="1" value="50" oninput="updateSettingsPreview()"></div>
+    <div class="setting-row"><label for="settingGap">Espaçamento <output id="settingGapValue">11 px</output></label><input id="settingGap" type="range" min="4" max="24" step="1" value="11" oninput="updateSettingsPreview()"></div>
+    <div class="settings-preview" id="settingsPreview"><label>Nome completo</label><div class="preview-field">Digite o nome</div><label>Data de nascimento</label><div class="preview-field">DD/MM/AAAA</div></div>
+    <div class="settings-actions"><button type="button" class="alt" onclick="resetSettings()">Restaurar padrão</button><button type="button" onclick="closeSettings()">Concluir</button></div>
+  </div>
+</div>
 <div id="welcome" class="ed" role="dialog" aria-modal="true" aria-labelledby="wTitle"><div class="edcard"><div class="edhead"><b id="wTitle">Antes de começar</b></div><p style="font-size:15px;line-height:1.5;margin:12px 0 4px">Prefira abrir no <b>computador (desktop)</b>.<br>No <b>iPhone</b>, use o <b>Safari</b>.</p><div class="actions"><button type="button" onclick="document.getElementById('welcome').hidden=true">Entendi</button></div></div></div><div id="toast" hidden role="status"></div><div id="editor" class="ed" hidden><div class="edcard" role="dialog" aria-modal="true" aria-labelledby="edTitle"><div class="edhead"><b id="edTitle"></b><button class="alt" onclick="closeEditor()" aria-label="Fechar">✕</button></div><div id="edIssues"></div><div id="edBody"></div><div class="actions"><button onclick="closeEditor()">Concluído</button></div></div></div>
 <script>/*!
  * html2canvas 1.4.1 <https://html2canvas.hertzen.com>
@@ -619,17 +653,45 @@ async function exportPDF(){
  }
  finally{if(box)box.remove();if(btn){btn.disabled=false;btn.textContent=old}}}
 
-/* ---------- v5: tamanho acessível dos campos ---------- */
-function setTextSize(size){
- if(!['normal','large','xlarge'].includes(size))size='normal';
- const panel=document.querySelector('.panel');
- panel.dataset.textSize=size;
- document.querySelectorAll('.size-choice').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===size)));
- try{localStorage.setItem('ahoj_text_size_v5',size)}catch(e){}
+/* ---------- Configurações de leitura ---------- */
+const AHOJ_SETTINGS_KEY='ahoj_accessibility_settings_v1';
+const AHOJ_SETTINGS_DEFAULTS={font:18,label:16,height:50,gap:11};
+function readSettings(){
+ try{return {...AHOJ_SETTINGS_DEFAULTS,...JSON.parse(localStorage.getItem(AHOJ_SETTINGS_KEY)||'{}')}}catch(e){return {...AHOJ_SETTINGS_DEFAULTS}}
 }
+function settingsValues(){return {font:Number($('settingFont').value),label:Number($('settingLabel').value),height:Number($('settingHeight').value),gap:Number($('settingGap').value)}}
+function applySettings(values,save=true){
+ const panel=document.querySelector('.panel');
+ panel.style.setProperty('--user-field-font',values.font+'px');
+ panel.style.setProperty('--user-label-font',values.label+'px');
+ panel.style.setProperty('--user-field-height',values.height+'px');
+ panel.style.setProperty('--user-field-gap',values.gap+'px');
+ const preview=$('settingsPreview');
+ if(preview){preview.style.setProperty('--preview-font',values.font+'px');preview.style.setProperty('--preview-label',values.label+'px');preview.style.setProperty('--preview-height',values.height+'px')}
+ if(save){try{localStorage.setItem(AHOJ_SETTINGS_KEY,JSON.stringify(values))}catch(e){}}
+}
+function updateSettingsPreview(){
+ const v=settingsValues();
+ $('settingFontValue').textContent=v.font+' px';$('settingLabelValue').textContent=v.label+' px';
+ $('settingHeightValue').textContent=v.height+' px';$('settingGapValue').textContent=v.gap+' px';
+ applySettings(v,true);
+}
+function openSettings(){
+ const v=readSettings();
+ $('settingFont').value=v.font;$('settingLabel').value=v.label;$('settingHeight').value=v.height;$('settingGap').value=v.gap;
+ updateSettingsPreview();$('settingsModal').hidden=false;
+ $('settingsModal').querySelector('.settings-close').focus();
+}
+function closeSettings(){$('settingsModal').hidden=true}
+function resetSettings(){
+ const v={...AHOJ_SETTINGS_DEFAULTS};$('settingFont').value=v.font;$('settingLabel').value=v.label;
+ $('settingHeight').value=v.height;$('settingGap').value=v.gap;updateSettingsPreview();
+}
+$('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settingsModal').hidden)closeSettings()});
 /* ---------- início ---------- */
 try{Object.assign(store,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-let savedTextSize='normal';try{savedTextSize=localStorage.getItem('ahoj_text_size_v5')||'normal'}catch(e){}setTextSize(savedTextSize);
+applySettings(readSettings(),false);
 document.querySelectorAll('.panel details.sec').forEach(d=>{d.open=innerWidth>900||d.dataset.open==='1'});
 document.querySelectorAll('.panel input:not([type=file])').forEach(i=>{i.autocomplete='off';i.enterKeyHint='next'});
 $('tree').addEventListener('click',ev=>{const n=ev.target.closest('.node');if(n&&n.dataset.k)openEditor(n.dataset.k)});
